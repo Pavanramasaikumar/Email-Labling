@@ -1,0 +1,259 @@
+{
+  "name": "Building Email Labling",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -40,
+        -140
+      ],
+      "id": "937b88e1-198b-4cc4-9004-a12eaf318e08",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "pFbpVwISuscXEGV8",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.text }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "sponsorship inquiries",
+              "description": "Emails that offer or inquire about sponsorship deals , including potential sponsors wanting to advertise or collaboration content."
+            },
+            {
+              "category": "Collaboration with Companies",
+              "description": "Emails from Ai companies or related business that are interested on projects, tutorials, or content creation for the channel "
+            },
+            {
+              "category": "General Business inquiries",
+              "description": "Emails that pertain to general business-related topics not specifically related to sponsorship or collaboration, such as inquiries about the channel, requests for information, or other miscellaneous business"
+            },
+            {
+              "category": "Others",
+              "description": "All other emails that do not meet description of the previous labels"
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "Please classify the text provided by the user into one of the following categories: {categories}, and use the provided formatting instructions below. Don't explain, and only output the json."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        200,
+        -140
+      ],
+      "id": "b04f82cd-a03b-4169-a3ad-0ba9814c6d73",
+      "name": "Text Classifier"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        180,
+        80
+      ],
+      "id": "8c5a0fc9-b1d7-43fa-a846-746d9bc21d04",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "JIZauIUsrxjDJN4O",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "Label_5980706943532495560"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        800,
+        -420
+      ],
+      "id": "fea1001d-c2e2-4f13-8417-bccd3e5ca115",
+      "name": "sponsorship",
+      "webhookId": "29f166d8-0da1-45f5-bc0f-940aeb1ac479",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "pFbpVwISuscXEGV8",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "Label_7590921216546453699"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        820,
+        80
+      ],
+      "id": "547eece0-c8d9-4199-8e4c-a1ccc615a775",
+      "name": "others",
+      "webhookId": "29f166d8-0da1-45f5-bc0f-940aeb1ac479",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "pFbpVwISuscXEGV8",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "Label_7323886460163985992"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        800,
+        -260
+      ],
+      "id": "c0cd4742-fa96-4dcf-9692-12b546ce3b03",
+      "name": "collaboration",
+      "webhookId": "29f166d8-0da1-45f5-bc0f-940aeb1ac479",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "pFbpVwISuscXEGV8",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "Label_8592025210302760898"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        820,
+        -100
+      ],
+      "id": "f7b4d713-6e13-4e82-b939-3e03f6482955",
+      "name": "business inquiries",
+      "webhookId": "29f166d8-0da1-45f5-bc0f-940aeb1ac479",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "pFbpVwISuscXEGV8",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "sponsorship",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "collaboration",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "business inquiries",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "others",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": {
+    "node:Gmail Trigger": {
+      "Gmail Trigger": {
+        "lastTimeChecked": 1751012957,
+        "possibleDuplicates": [
+          "197b0816173f507b",
+          "197b07fdb1a14757"
+        ]
+      }
+    }
+  },
+  "pinData": {},
+  "triggerCount": 1,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
